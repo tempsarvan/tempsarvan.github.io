@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academia — Desktop Onboarding Prototype (Unlinked)</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #060608;
+      --surface: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-hi: rgba(255, 255, 255, 0.28);
+      --ink: #FFFFFF;
+      --sub: #BCBBC0;
+      --muted: #7C7C85;
+      --grad-1: linear-gradient(135deg, #E2C9FF, #8CFFDD);
+      --grad-2: linear-gradient(135deg, #A9CBFF, #B39AFF);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      height: 100dvh;
+      width: 100vw;
+    }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .left-stage { display: none; }
+    }
+
+    /* ── Left Monumental Cosmic Stage ─────────────────────────────────────── */
+    .left-stage {
+      position: relative;
+      background: #000000;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 48px;
+    }
+    canvas#stars {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .brand-mark {
+      position: absolute;
+      top: 28px;
+      left: 32px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #000;
+      border: 1px solid var(--border);
+      mix-blend-mode: screen;
+    }
+    .stage-center {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+    .geode-img {
+      width: clamp(260px, 34vw, 390px);
+      height: clamp(260px, 34vw, 390px);
+      object-fit: contain;
+      mix-blend-mode: screen;
+      filter: contrast(1.18) brightness(0.96);
+      -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 50%, transparent 94%);
+      mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 50%, transparent 94%);
+      animation: float 5.8s ease-in-out infinite;
+      pointer-events: none;
+      user-select: none;
+      transition: transform 420ms cubic-bezier(0.05, 0.7, 0.1, 1), opacity 260ms ease;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .stage-caption {
+      max-width: 340px;
+    }
+    .stage-caption .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sub);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .stage-caption h2 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #FFF;
+    }
+    .stage-caption p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* ── Right Focused Interaction Panel ──────────────────────────────────── */
+    .right-panel {
+      position: relative;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 56px 36px;
+      overflow-y: auto;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--sub);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 150ms, border-color 150ms;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.09); border-color: var(--border-hi); }
+    .progress-track {
+      flex: 1;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.09);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--grad-1);
+      border-radius: 999px;
+      transition: width 360ms cubic-bezier(0.05, 0.7, 0.1, 1);
+    }
+    .step-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 36px;
+      text-align: right;
+    }
+    .content {
+      flex: 1;
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      animation: fadeUp 320ms cubic-bezier(0.05, 0.7, 0.1, 1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 38px;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      background: linear-gradient(135deg, #FFFFFF 35%, #BCBBC0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    p.lead {
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: var(--sub);
+      margin-bottom: 26px;
+    }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .options.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chip {
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 120ms, background 160ms, border-color 160ms;
+    }
+    .chip:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.22); }
+    .chip:active { transform: scale(0.98); }
+    .chip.selected {
+      background: linear-gradient(135deg, rgba(226,201,255,0.16), rgba(140,255,221,0.10));
+      border-color: rgba(255,255,255,0.38);
+    }
+    .chip small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+    .geode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .geode-card {
+      padding: 16px 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 140ms, border-color 180ms, background 180ms;
+    }
+    .geode-card:hover { background: rgba(255,255,255,0.07); }
+    .geode-card.selected {
+      background: rgba(255,255,255,0.10);
+      border-color: rgba(255,255,255,0.42);
+      transform: scale(1.03);
+    }
+    .geode-card img {
+      width: 64px; height: 64px; object-fit: contain;
+      mix-blend-mode: screen;
+      -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 50%, transparent 94%);
+      mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 50%, transparent 94%);
+    }
+    .geode-card span { display: block; font-size: 12px; color: var(--sub); font-weight: 600; margin-top: 8px; }
+    .box {
+      border-radius: 20px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .cta-row { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+    .cta {
+      min-height: 48px;
+      padding: 0 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 8px 24px rgba(0,0,0,0.45);
+      color: #FFF;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(20px);
+      transition: transform 120ms, background 180ms;
+    }
+    .cta:hover:not(:disabled) { background: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0.11)); }
+    .cta:active:not(:disabled) { transform: scale(0.97); }
+    .cta:disabled { opacity: 0.35; cursor: not-allowed; }
+    .ghost {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 13.5px; cursor: pointer; padding: 10px 8px;
+    }
+    .ghost:hover { color: var(--sub); }
+    .kbd-hint { font-size: 12px; color: var(--muted); margin-left: auto; }
+    kbd {
+      font-family: ui-monospace, Menlo, monospace; font-size: 11px;
+      padding: 2px 6px; border-radius: 6px;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+    }
+    .switcher {
+      position: fixed; bottom: 18px; left: 24px; z-index: 20;
+      display: inline-flex; gap: 4px; padding: 4px;
+      border-radius: 999px;
+      background: rgba(18,18,22,0.82); border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+    }
+    .switcher a {
+      text-decoration: none; font-size: 11.5px; font-weight: 600;
+      color: var(--muted); padding: 6px 12px; border-radius: 999px;
+      transition: background 150ms, color 150ms;
+    }
+    .switcher a.active { background: rgba(255,255,255,0.14); color: #FFF; }
+    .badge-ok {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: rgba(140,255,221,0.14); color: #8CFFDD;
+      border: 1px solid rgba(140,255,221,0.3);
+    }
+    .timer-display {
+      font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em; margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Monumental Cosmic Live Preview -->
+    <div class="left-stage">
+      <canvas id="stars"></canvas>
+      <div class="brand-mark">
+        <img src="/gems/academia-logo-geode.png" alt="Academia" />
+        <span>Academia</span>
+      </div>
+      <div class="stage-center">
+        <img id="heroGeode" class="geode-img" src="/gems/academic-icosahedron.png" alt="Academia Geode" />
+        <div class="stage-caption">
+          <div class="pill" id="stagePill">Live Preview</div>
+          <h2 id="stageTitle">Icosahedron Quartz</h2>
+          <p id="stageDesc">Evolves across 50 unique tiers as you complete verified quests.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Clean Focused Interaction Panel -->
+    <div class="right-panel">
+      <div class="topbar" id="topbar">
+        <button class="back-btn" id="backBtn" aria-label="Back">←</button>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="step-label" id="stepLabel">1/8</div>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+
+  <div class="switcher" aria-label="Prototype mode switcher">
+    <a href="/onboarding-preview.html">Phone</a>
+    <a href="/onboarding-desktop.html" class="active">Desktop</a>
+  </div>
+
+  <script>
+    const GEODES = [
+      { id: 'ico',   name: 'Icosahedron Quartz', src: '/gems/academic-icosahedron.png', tintA: '#A9CBFF', tintB: '#B39AFF' },
+      { id: 'lunar', name: 'Lunar Crescent',     src: '/gems/geode-lunar.png',          tintA: '#E2C9FF', tintB: '#8CFFDD' },
+      { id: 'solar', name: 'Solar Flare',        src: '/gems/geode-solar.png',          tintA: '#FFD6AA', tintB: '#EDFF4A' },
+    ];
+    const state = {
+      step: 0,
+      role: 'Student',
+      goals: ['Exam prep'],
+      peak: 'Evening scholar',
+      geode: GEODES[0],
+      timerDone: false,
+      timerLeft: 5,
+    };
+    let tintA = GEODES[0].tintA;
+    let tintB = GEODES[0].tintB;
+    const TOTAL = 8;
+
+    const content = document.getElementById('content');
+    const heroGeode = document.getElementById('heroGeode');
+    const stagePill = document.getElementById('stagePill');
+    const stageTitle = document.getElementById('stageTitle');
+    const stageDesc = document.getElementById('stageDesc');
+    const progressFill = document.getElementById('progressFill');
+    const stepLabel = document.getElementById('stepLabel');
+    const backBtn = document.getElementById('backBtn');
+
+    function syncStage() {
+      heroGeode.src = state.geode.src;
+      tintA = state.geode.tintA;
+      tintB = state.geode.tintB;
+      stageTitle.textContent = state.geode.name;
+      if (state.step === 0) {
+        stagePill.textContent = 'Academia Alpha';
+        stageDesc.textContent = 'One calm workspace for classes, Kindle reading, wellness, and 50 milestone geodes.';
+      } else if (state.step <= 3) {
+        stagePill.textContent = `${state.role} · ${state.peak}`;
+        stageDesc.textContent = state.goals.length ? `Tailoring quests around: ${state.goals.join(', ')}.` : 'Pick your focus areas.';
+      } else if (state.step === 4) {
+        stagePill.textContent = 'Starter Companion';
+        stageDesc.textContent = 'Your chosen geode floats on your Dashboard and evolves as you earn points.';
+      } else if (state.step === 7 && state.timerDone) {
+        stagePill.textContent = '+80 pts unlocked';
+        stageDesc.textContent = 'Your first milestone geode is ready to pin beside your username.';
+      } else {
+        stagePill.textContent = 'Live Preview';
+        stageDesc.textContent = `${state.role} · ${state.goals.join(' · ')}`;
+      }
+    }
+
+    function targetDate() {
+      const d = new Date();
+      d.setDate(d.getDate() + 21);
+      return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+    }
+
+    backBtn.onclick = () => { if (state.step > 0) { state.step--; render(); } };
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.step > 0) { state.step--; render(); }
+      if (e.key === 'Enter' && state.step < 5) {
+        const nextBtn = document.getElementById('next');
+        if (nextBtn && !nextBtn.disabled) nextBtn.click();
+      }
+    });
+
+    function render() {
+      syncStage();
+      backBtn.style.visibility = state.step === 0 ? 'hidden' : 'visible';
+      progressFill.style.width = `${Math.round((state.step / TOTAL) * 100)}%`;
+      stepLabel.textContent = `${state.step}/${TOTAL}`;
+
+      if (state.step === 0) {
+        content.innerHTML = `
+          <div class="eyebrow">Welcome to Academia</div>
+          <h1>School, without the noise.</h1>
+          <p class="lead">Replace cluttered portals with a calm, focused workspace where every finished sprint unlocks a real 3D milestone geode.</p>
+          <div class="cta-row">
+            <button class="cta" id="next">Get started →</button>
+            <button class="ghost" onclick="location.href='/login'">Sign in</button>
+            <span class="kbd-hint">Press <kbd>Enter</kbd></span>
+          </div>`;
+        document.getElementById('next').onclick = () => { state.step = 1; render(); };
+      }
+
+      else if (state.step === 1) {
+        const roles = [
+          ['Student', 'Quests, reading, classes & wellness'],
+          ['Teacher', 'Attendance, gradebook & insights'],
+          ['Admin', 'School overview, users & structure'],
+        ];
+        content.innerHTML = `
+          <div class="eyebrow">Step 1 · Role</div>
+          <h1>First, who's joining?</h1>
+          <p class="lead">We'll shape your sidebar, home screen, and daily quests around how you use Academia.</p>
+          <div class="options">
+            ${roles.map(([r, d]) => `
+              <button class="chip ${state.role === r ? 'selected' : ''}" data-role="${r}">
+                <span>${r}<small>${d}</small></span><span>${state.role === r ? '●' : ''}</span>
+              </button>`).join('')}
+          </div>
+          <div class="cta-row">
+            <button class="cta" id="next">Continue</button>
+            <span class="kbd-hint"><kbd>Enter</kbd></span>
+          </div>`;
+        content.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { state.role = b.dataset.role; render(); });
+        document.getElementById('next').onclick = () => { state.step = 2; render(); };
+      }
+
+      else if (state.step === 2) {
+        const opts = ['Exam prep', 'Stay consistent', 'Beat overwhelm', 'Build reading habit', 'Track wellness', 'Boost grades'];
+        content.innerHTML = `
+          <div class="eyebrow">Step 2 · Multi-select</div>
+          <h1>What matters most this term?</h1>
+          <p class="lead">Choose as many as apply — your daily quests automatically adapt.</p>
+          <div class="options two-col">
+            ${opts.map(o => `
+              <button class="chip ${state.goals.includes(o) ? 'selected' : ''}" data-goal="${o}">
+                <span>${o}</span><span>${state.goals.includes(o) ? '✓' : ''}</span>
+              </button>`).join('')}
+          </div>
+          <div class="cta-row">
+            <button class="cta" id="next" ${state.goals.length ? '' : 'disabled'}>Continue (${state.goals.length})</button>
+            <span class="kbd-hint"><kbd>Enter</kbd></span>
+          </div>`;
+        content.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => {
+          const g = b.dataset.goal;
+          state.goals = state.goals.includes(g) ? state.goals.filter(x => x !== g) : [...state.goals, g];
+          render();
+        });
+        document.getElementById('next').onclick = () => { state.step = 3; render(); };
+      }
+
+      else if (state.step === 3) {
+        const times = [
+          ['Early bird', '6:30 – 8:00 AM'],
+          ['Afternoon flow', '3:30 – 5:30 PM'],
+          ['Evening scholar', '7:00 – 9:00 PM'],
+          ['Flexible', 'Whenever focus strikes'],
+        ];
+        content.innerHTML = `
+          <div class="eyebrow">Step 3 · Rhythm</div>
+          <h1>When does your brain work best?</h1>
+          <p class="lead">We'll schedule your gentle study reminders around your natural peak.</p>
+          <div class="options two-col">
+            ${times.map(([t, d]) => `
+              <button class="chip ${state.peak === t ? 'selected' : ''}" data-peak="${t}">
+                <span>${t}<small>${d}</small></span><span>${state.peak === t ? '●' : ''}</span>
+              </button>`).join('')}
+          </div>
+          <div class="cta-row">
+            <button class="cta" id="next">Continue</button>
+            <span class="kbd-hint"><kbd>Enter</kbd></span>
+          </div>`;
+        content.querySelectorAll('[data-peak]').forEach(b => b.onclick = () => { state.peak = b.dataset.peak; render(); });
+        document.getElementById('next').onclick = () => { state.step = 4; render(); };
+      }
+
+      else if (state.step === 4) {
+        content.innerHTML = `
+          <div class="eyebrow">Step 4 · Companion</div>
+          <h1>Pick your starter geode.</h1>
+          <p class="lead">Watch it update live on the left stage. You'll unlock 50 unique geodes across 5 tiers.</p>
+          <div class="geode-row">
+            ${GEODES.map(g => `
+              <button class="geode-card ${state.geode.id === g.id ? 'selected' : ''}" data-geode="${g.id}">
+                <img src="${g.src}" alt="${g.name}" />
+                <span>${g.name.split(' ')[0]}</span>
+              </button>`).join('')}
+          </div>
+          <div class="cta-row">
+            <button class="cta" id="next">Build my plan →</button>
+          </div>`;
+        content.querySelectorAll('[data-geode]').forEach(b => b.onclick = () => {
+          state.geode = GEODES.find(g => g.id === b.dataset.geode);
+          render();
+        });
+        document.getElementById('next').onclick = () => { state.step = 5; render(); };
+      }
+
+      else if (state.step === 5) {
+        content.innerHTML = `
+          <div class="eyebrow">Building</div>
+          <h1>Shaping your term…</h1>
+          <p class="lead" id="buildMsg">Balancing focus & rest blocks…</p>
+          <div class="progress-track" style="height:4px;">
+            <div class="progress-fill" id="buildFill" style="width:20%"></div>
+          </div>`;
+        const fill = document.getElementById('buildFill');
+        const msg = document.getElementById('buildMsg');
+        setTimeout(() => { fill.style.width = '60%'; msg.textContent = `Picking 3 daily quests for ${state.goals[0]}…`; }, 700);
+        setTimeout(() => { fill.style.width = '100%'; msg.textContent = `Preparing ${state.geode.name} vault…`; }, 1450);
+        setTimeout(() => { state.step = 6; render(); }, 2200);
+      }
+
+      else if (state.step === 6) {
+        content.innerHTML = `
+          <div class="eyebrow">Your plan is ready</div>
+          <h1>Your rhythm is ready.</h1>
+          <p class="lead">At 30 min/day, you'll hit <strong style="color:#fff">Tier 2</strong> and unlock <strong style="color:#fff">6 geodes</strong> by <strong style="color:#8CFFDD">${targetDate()}</strong>.</p>
+          <div class="box">
+            <svg viewBox="0 0 360 110" width="100%" height="110">
+              <defs>
+                <linearGradient id="dcurve" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="${state.geode.tintA}"/>
+                  <stop offset="100%" stop-color="${state.geode.tintB}"/>
+                </linearGradient>
+              </defs>
+              <path d="M12,92 L348,74" stroke="rgba(255,255,255,0.18)" stroke-dasharray="5 6" stroke-width="2" fill="none"/>
+              <path d="M12,92 C125,86 215,48 348,14" stroke="url(#dcurve)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              <circle cx="348" cy="14" r="5.5" fill="${state.geode.tintB}"/>
+              <text x="12" y="106" fill="#7C7C85" font-size="11">Today</text>
+              <text x="296" y="106" fill="${state.geode.tintB}" font-size="11">Tier 2</text>
+            </svg>
+          </div>
+          <div class="box" style="font-size:13.5px; color:var(--sub); line-height:1.8;">
+            <div>✦ Role: <strong style="color:#fff">${state.role}</strong></div>
+            <div>✦ Focus: <strong style="color:#fff">${state.goals.join(', ')}</strong></div>
+            <div>✦ Peak time: <strong style="color:#fff">${state.peak}</strong></div>
+          </div>
+          <div class="cta-row">
+            <button class="cta" id="next">Try first quest (+80 pts)</button>
+          </div>`;
+        document.getElementById('next').onclick = () => { state.timerDone = false; state.timerLeft = 5; state.step = 7; render(); };
+      }
+
+      else if (state.step === 7) {
+        content.innerHTML = `
+          <div class="eyebrow">First Quest · Proof of Concept</div>
+          <h1>${state.timerDone ? 'First geode unlocked.' : 'One 5-sec calm reset.'}</h1>
+          <p class="lead">${state.timerDone ? 'You earned +80 pts and unlocked your starter companion.' : 'Take one slow inhale to verify proof of your first quest.'}</p>
+          ${state.timerDone
+            ? `<div style="margin:6px 0 10px;"><span class="badge-ok">✦ +80 pts added to your vault</span></div>`
+            : `<div class="timer-display" id="timerDisplay">${state.timerLeft}s</div>`
+          }
+          <div class="cta-row">
+            <button class="cta" id="questBtn">${state.timerDone ? 'Finish preview' : 'Start 5s reset'}</button>
+          </div>`;
+        document.getElementById('questBtn').onclick = () => {
+          if (state.timerDone) { state.step = 8; render(); return; }
+          const btn = document.getElementById('questBtn');
+          btn.disabled = true; btn.textContent = 'Verifying…';
+          const iv = setInterval(() => {
+            state.timerLeft--;
+            const el = document.getElementById('timerDisplay');
+            if (el) el.textContent = `${state.timerLeft}s`;
+            if (state.timerLeft <= 0) { clearInterval(iv); state.timerDone = true; render(); }
+          }, 1000);
+        };
+      }
+
+      else if (state.step === 8) {
+        content.innerHTML = `
+          <div class="eyebrow">A quick note</div>
+          <h1>Built with care.</h1>
+          <div class="box" style="line-height:1.75; font-size:14.5px; color:var(--sub);">
+            "Most school tools feel like spreadsheets from 2012. We built Academia so checking your day feels calm, focused, and genuinely rewarding. Thanks for testing the alpha with us."
+            <div style="margin-top:16px; color:#fff; font-weight:600;">— The Academia Team</div>
+          </div>
+          <div class="cta-row">
+            <button class="cta" onclick="alert('Desktop onboarding prototype complete! Say the word to wire it into Academia.')">Enter Academia</button>
+            <button class="ghost" onclick="state.step=0; render();">Replay</button>
+          </div>`;
+      }
+    }
+
+    // 60fps Canvas 2D starfield, nebulae & shooting stars synced to chosen geode tint
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let W = 0, H = 0, stars = [], meteors = [];
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      W = Math.max(1, r.width); H = Math.max(1, r.height);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = Array.from({ length: 90 }, (_, i) => ({
+        x: Math.random() * W, y: Math.random() * H,
+        r: i % 10 === 0 ? 1.8 + Math.random() : 0.5 + Math.random() * 1.0,
+        p: Math.random() * Math.PI * 2,
+        cross: i % 11 === 0,
+      }));
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    let lastM = performance.now();
+    function loop(now) {
+      const t = now / 1000;
+      ctx.clearRect(0, 0, W, H);
+      const ax = W * (0.5 + Math.sin(t * 0.28) * 0.06);
+      const ay = H * (0.46 + Math.cos(t * 0.24) * 0.05);
+      const g = ctx.createRadialGradient(ax, ay, 8, ax, ay, Math.max(W, H) * 0.5);
+      g.addColorStop(0, `${tintA}2E`);
+      g.addColorStop(0.45, `${tintB}16`);
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      for (const s of stars) {
+        const a = 0.2 + 0.7 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.p));
+        ctx.globalAlpha = a;
+        if (s.cross) {
+          ctx.strokeStyle = '#FFF'; ctx.lineWidth = 0.65;
+          const sp = s.r * 3.5;
+          ctx.beginPath(); ctx.moveTo(s.x - sp, s.y); ctx.lineTo(s.x + sp, s.y);
+          ctx.moveTo(s.x, s.y - sp); ctx.lineTo(s.x, s.y + sp); ctx.stroke();
+        }
+        ctx.fillStyle = '#FFF';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (now - lastM > 2800) {
+        meteors.push({ x: W * (0.4 + Math.random() * 0.65), y: Math.random() * H * 0.25, life: 0 });
+        lastM = now;
+      }
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i]; m.life++; m.x -= 5.8; m.y += 3.6;
+        const a = Math.max(0, 1 - m.life / 52);
+        const mg = ctx.createLinearGradient(m.x, m.y, m.x + 92, m.y - 57);
+        mg.addColorStop(0, `rgba(255,255,255,${a})`);
+        mg.addColorStop(0.3, `${tintA}${Math.round(a * 180).toString(16).padStart(2, '0')}`);
+        mg.addColorStop(1, 'transparent');
+        ctx.strokeStyle = mg; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + 92, m.y - 57); ctx.stroke();
+        if (m.life > 52) meteors.splice(i, 1);
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    render();
+  </script>
+</body>
+</html>

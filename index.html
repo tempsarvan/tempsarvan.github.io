@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Academia</title>
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('academia_settings');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.darkMode === false) {
+            document.documentElement.classList.remove('dark');
+            return;
+          }
+        }
+        document.documentElement.classList.add('dark');
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  <script type="module" crossorigin src="/assets/index-aslWEBfD.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DjTusZi5.css">
+</head>
+
+<body>
+  <div id="root"></div>
+</body>
+
+</html>
